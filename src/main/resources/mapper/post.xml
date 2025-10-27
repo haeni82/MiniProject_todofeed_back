@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.ureca.web.model.dao.PostDao">
+
+  <!-- 모든 게시글 조회 (댓글 수 포함) -->
+  <select id="findAllPosts" resultType="FeedPost">
+    SELECT 
+      p.post_id, 
+      p.user_email, 
+      p.title, 
+      p.content, 
+      p.created_at,
+      COUNT(c.comment_id) as commentCount
+    FROM feed_post p
+    LEFT JOIN comment c ON p.post_id = c.post_id
+    GROUP BY p.post_id, p.user_email, p.title, p.content, p.created_at
+    ORDER BY p.created_at DESC
+  </select>
+  
+  <!-- 게시글 상세 조회 -->
+  <select id="findPostById" parameterType="Long" resultType="FeedPost">
+    SELECT post_id, user_email, title, content, created_at
+    FROM feed_post
+    WHERE post_id = #{postId}
+  </select>
+  
+  <!-- 게시글 작성 -->
+  <insert id="insertPost" parameterType="FeedPost">
+    INSERT INTO feed_post (user_email, title, content)
+    VALUES (#{user_email}, #{title}, #{content})
+  </insert>
+  
+  <!-- 특정 게시글의 댓글 조회 -->
+  <select id="findCommentsByPostId" parameterType="Long" resultType="Comment">
+    SELECT comment_id, post_id, user_email, content, created_at
+    FROM comment
+    WHERE post_id = #{postId}
+    ORDER BY created_at ASC
+  </select>
+  
+  <!-- 댓글 작성 -->
+  <insert id="insertComment" parameterType="Comment">
+    INSERT INTO comment (post_id, user_email, content)
+    VALUES (#{post_id}, #{user_email}, #{content})
+  </insert>
+
+</mapper>

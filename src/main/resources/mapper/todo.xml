@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.ureca.web.model.dao.TodoDao">
+
+  <select id="findAllByEmail" parameterType="String" resultType="Todo">
+    SELECT todo_id, user_email, content, is_done, todo_date
+    FROM todo
+    WHERE user_email = #{userEmail}
+    ORDER BY todo_date DESC, created_at DESC
+  </select>
+  
+  <insert id="insertTodo" parameterType="Todo">
+    INSERT INTO todo (user_email, content, is_done, todo_date)
+    VALUES (#{user_email}, #{content}, #{is_done}, #{todo_date})
+  </insert>
+  
+  <update id="updateTodo" parameterType="map">
+    UPDATE todo
+    <set>
+      <if test="content != null">content = #{content},</if>
+      <if test="is_done != null">is_done = #{is_done},</if>
+    </set>
+    WHERE todo_id = #{todo_id}
+  </update>
+  
+  <delete id="deleteTodo" parameterType="Long">
+    DELETE FROM todo WHERE todo_id = #{todoId}
+  </delete>
+
+</mapper>
